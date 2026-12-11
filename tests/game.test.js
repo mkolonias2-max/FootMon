@@ -11,3 +11,28 @@ test('1800 roster ceiling without League title requirement',()=>{const s=M.creat
 function wagerSave(){const s=M.create(123,C);s.badges=[0,1,2,3];const base=C.find(f=>f.id===s.collection[0].form);for(let i=0;i<4;i++)s.collection.push({id:String(s.nextId++),form:base.id,shiny:false,xp:0});return {s,tier:base.rarity}}
 test('offline auto wagers persist, settle by deadline and stop',()=>{let {s,tier}=wagerSave();const now=100000000;s=M.beginAutoWager(s,C,tier,now);assert.equal(s.autoWager.due,now+10000);const before=M.tick(s,C,now+9999);assert.equal(before.state,s);const restored=M.migrate(JSON.parse(JSON.stringify(s)));const a=M.tick(restored,C,now+30000,1);assert.equal(a.wagerCompleted,1);assert.equal(a.state.autoWager.battles,1);assert.ok(a.more||!a.state.autoWager.active);const b=M.tick(a.state,C,now+30000,64);assert.ok(b.state.autoWager.battles>=1&&b.state.autoWager.battles<=3);assert.equal(b.state.autoWager.battles,b.state.autoWager.wins+b.state.autoWager.losses+b.state.autoWager.draws);M.validate(b.state,C);const stopped=M.stopAutoWager(b.state);assert.equal(stopped.autoWager.due,0);assert.equal(M.tick(stopped,C,now+90000).wagerCompleted,0);assert.equal(M.migrate({...stopped,autoWager:undefined}).autoWager,null)});
 test('auto wager exhaustion and offline cap, previous notices preserved',()=>{let {s,tier}=wagerSave();const now=200000000;s=M.beginAutoWager(s,C,tier,now);const first=s.collection[0];s.mergeNotices.push({seq:++s.noticeSeq,kind:'shiny-factory',form:first.form,shiny:true,received:first.id,slot:null});const a=M.tick(s,C,now+2*M.OFFLINE_MS,1);assert.equal(a.wagerCompleted,1);assert.equal(a.state.mergeNotices[0].seq,1);if(a.state.autoWager.active)assert.equal(a.state.autoWager.due,now+M.OFFLINE_MS+2*M.AUTO_WAGER_MS);const e=M.migrate(s);e.collection=e.collection.filter(b=>Object.values(e.lineup).includes(b.id));const b=M.tick(e,C,now+M.AUTO_WAGER_MS);assert.equal(b.wagerCompleted,0);assert.equal(b.state.autoWager.active,false);assert.equal(b.state.autoWager.due,0)});
+
+test('retroactive title Shinies use a separate ledger; reload never duplicates rewards',()=>{
+ let s=M.create(77,C);s.league.titles=245;s.league.rewardedTitles=245;delete s.league.shinyRewardedTitles;
+ const original=s.collection.length,now=1000000,first=M.tick(s,C,now);
+ assert.equal(first.rewardCount,100);assert.equal(first.more,true);assert.equal(first.state.league.shinyRewardedTitles,100);
+ let next=M.migrate(JSON.parse(JSON.stringify(first.state))),second=M.tick(next,C,now);assert.equal(second.rewardCount,100);assert.equal(second.more,true);
+ let last=M.tick(second.state,C,now);assert.equal(last.rewardCount,45);assert.equal(last.more,false);
+ assert.equal(last.state.collection.length-original,245);assert.ok(last.state.collection.slice(original).every(b=>b.shiny&&!b.brilliant));
+ assert.equal(last.state.league.rewardedTitles,245);assert.equal(last.state.league.shinyRewardedTitles,245);
+ assert.equal(M.tick(M.migrate(JSON.parse(JSON.stringify(last.state))),C,now).rewardCount,0);
+ const sold=last.state.collection.pop();assert.ok(sold.shiny);assert.equal(M.tick(last.state,C,now).rewardCount,0);
+ assert.throws(()=>M.validate({...last.state,league:{...last.state.league,shinyRewardedTitles:246}},C),/shiny reward ledger/);
+});
+test('new League championships grant a bonus Shiny in manual and automatic modes',()=>{
+ let s=M.create(99,C);s.badges=Array.from({length:8},(_,i)=>i);s.wins=250;
+ const used=new Set();for(const slot of M.SLOTS){const f=C.find(x=>x.rarity===5&&x.pos.includes(slot)&&!used.has(x.person));assert.ok(f);used.add(f.person);const b={id:String(s.nextId++),form:f.id,shiny:true,xp:M.MAX_XP};s.collection.push(b);s.lineup[slot]=b.id}
+ s.league.stage=M.LEAGUE.length-1;s.league.wins=20;s.league.titles=3;s.league.rewardedTitles=3;s.league.shinyRewardedTitles=3;M.validate(s,C);
+ let winner=null,seed=0;
+ for(;seed<100;seed++){const x=M.leagueBattle({...s,rng:seed},C);if(x.lastLeague.title){winner=x;break}}
+ assert.ok(winner,'test team should win at least one match');
+ function check(x){assert.equal(x.league.titles,4);assert.equal(x.league.shinyRewardedTitles,4);assert.equal(x.league.rewardedTitles,4);const prizes=x.lastLeague.prizes.filter(p=>p.guaranteedShiny);assert.equal(prizes.length,1);assert.equal(prizes[0].title,4);assert.equal(x.collection.find(b=>b.id===prizes[0].id).shiny,true);assert.ok(x.lastLeague.prizes.some(p=>!p.guaranteedShiny));}
+ check(winner);
+ const now=1000000,auto=M.beginLeagueIdle({...s,rng:seed},C,now),settled=M.tick(auto,C,now+M.LEAGUE_BATTLE_MS);
+ assert.equal(settled.leagueCompleted,1);check(settled.state);assert.equal(settled.rewardCount,settled.state.lastLeague.prizes.length);
+});

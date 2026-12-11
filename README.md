@@ -1,4 +1,4 @@
-# FootMon v0.1.3
+# FootMon v0.1.4
 
 A standalone offline Android football bobblehead collector adapted from BaseMon. Open app/src/main/assets/index.html in a browser for the web version (browser storage); Android has separate atomic saves and export/import.
 
@@ -19,3 +19,6 @@ Maximum roster allowance is 1800 from the start of career progression, with no 1
 
 ## v0.1.3
 Natural shiny odds are 1 in 300. Auto wagers now persist their rarity, next 10-second deadline, and session statistics in the save. Offline catch-up uses the existing 24-hour limit (up to 8640 wagers if enough eligible duplicates remain), chronological scheduler and bounded checkpoints. Wagers stop on exhaustion, manual stop, or an invalid lineup; automatic rewards stay silent. Legacy saves start with no auto wagers running. Imported backups pause auto wagers along with other battles. Shiny Factory rarity odds unchanged.
+
+## v0.1.4
+Every completed League championship awards one additional guaranteed random Shiny, using the Shiny Factory rarity odds (30/20/15/13/12/10%). Previous title rewards and milestones remain. A separate persisted shinyRewardedTitles ledger automatically catches up all historical titles in batches of 100, without a 24-hour limit or a claim button, and prevents duplicate awards on reload even if rewards were sold or fused. Manual and automatic League titles both grant the bonus. No extra blocking reward popup is created for retroactive or auto-League grants; title rewards appear in the collection and manual match results.
