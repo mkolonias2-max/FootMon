@@ -7,7 +7,7 @@ const F=M.index(C),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':
 const money=n=>n.toLocaleString('en-US');
 let state=null,screen='Home',page=0,filter='',sort='newest',positionFilter='all',reservesOnly=false,collectionDuplicatesOnly=false,collectionShinyOnly=false,saleRarity='',wagerDuplicatesOnly=false,selectedSlot='C',changeSort='cost-desc',changePage=0,wagerPage=0,wagerSelected=null,playback=null,noticeTimer=null,replay=null,catchingUp=false,pumpBusy=false,battleKind='last',mergeWork=false,fusionPreview=null;
 const storage={load(){return globalThis.FootMonStorage?FootMonStorage.load():localStorage.getItem('footmon-v1')||''},write(s){if(globalThis.FootMonStorage)return FootMonStorage.write(s);localStorage.setItem('footmon-v1',s);return true}};
-let autoWager=null,autoWagerTimer=null,autoWagerRefresh=0,catchupCount=0;
+let autoWager=null,catchupCount=0;
 const THEMES=['green','dark','light'];
 function readTheme(){
  try{
@@ -28,7 +28,7 @@ applyTheme(appearance,false);
 function themePanel(){
  return '<div class="panel"><h2>Appearance</h2><div class="theme-options" role="group" aria-label="App theme">'+THEMES.map(value=>'<button class="theme-option '+(appearance===value?'primary':'')+'" data-action="theme" data-theme="'+value+'" aria-pressed="'+(appearance===value)+'"><span class="theme-swatch '+value+'" aria-hidden="true"></span>'+value[0].toUpperCase()+value.slice(1)+'</button>').join('')+'</div></div>';
 }
-function checkpoint(next,more){M.validate(next,C,false,true);if(!storage.write(JSON.stringify(next)))throw Error('Save failed; previous game is unchanged');state=next;mergeWork=more}
+function checkpoint(next,more){M.validate(next,C,false,true);if(!storage.write(JSON.stringify(next)))throw Error('Save failed; previous game is unchanged');state=next;autoWager=next.autoWager??null;mergeWork=more}
 function save(next){M.validate(next,C,false,true);const r=M.settleAutoMerges(next,C);checkpoint(r.state,r.more)}
 function notify(msg){notice.textContent=msg;notice.classList.add('show');clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>notice.classList.remove('show'),4000)}
 function form(b){return F.get(b.form)}
@@ -182,7 +182,7 @@ function wagers(){
   const f=form(b);if(f.rarity!==previous){rows+='<h2 class="wager-tier">'+wagerRarity({...b,shiny:false})+'</h2>';previous=f.rarity}
   rows+='<div class="wager-entry"><button type="button" class="wager-player '+(b.id===wagerSelected?'selected':'')+'" data-action="wager-select" '+attrs(b)+' aria-pressed="'+(b.id===wagerSelected)+'"><span class="wager-player-info"><strong>'+esc(f.name)+' · '+f.year+'</strong><span class="muted">'+esc(f.pos.join('/'))+' · Lv '+M.levelOf(b)+' · Cost '+M.cost(f,b)+'</span><span class="muted">'+Math.round(M.WAGER_UPGRADE[f.rarity]*100)+'% tier upgrade on win</span></span>'+wagerRarity(b)+'</button>'+wagerProfile(b)+'</div>';
  }
- const autoPanel='<div class="panel"><h2>Automatic wagers</h2><p class="muted">Choose a rarity and wager one ordinary duplicate every '+(M.AUTO_WAGER_MS/1000)+' seconds until stopped or exhausted. All rewards, including Shinies, are silent. No offline wagers.</p><div class="slots">'+M.RARITY.map((name,tier)=>'<div class="slot"><span class="rarity r'+tier+'">'+esc(name)+'</span><span class="muted">'+randomPools[tier].length+' eligible</span>'+button('wager-auto-start','Auto wager','data-tier="'+tier+'" '+(!randomPools[tier].length||autoWager?.active?'disabled':''),'primary')+'</div>').join('')+'</div>'+(autoWager?autoWagerStatus():'')+'</div>';
+ const autoPanel='<div class="panel"><h2>Automatic wagers</h2><p class="muted">Choose a rarity and wager one ordinary duplicate every '+(M.AUTO_WAGER_MS/1000)+' seconds until stopped or exhausted. All rewards, including Shinies, are silent. Runs offline for up to 24 hours; elapsed wagers settle on return.</p><div class="slots">'+M.RARITY.map((name,tier)=>'<div class="slot"><span class="rarity r'+tier+'">'+esc(name)+'</span><span class="muted">'+randomPools[tier].length+' eligible</span>'+button('wager-auto-start','Auto wager','data-tier="'+tier+'" '+(!randomPools[tier].length||autoWager?.active?'disabled':''),'primary')+'</div>').join('')+'</div>'+(autoWager?autoWagerStatus():'')+'</div>';
  const randomPanel='<div class="panel"><h2>Wager random duplicate</h2><p class="muted">Choose a rarity. One eligible ordinary duplicate is selected at random. Shinies and Brilliant Mythicals are excluded. Review the exact stake before confirming.</p><div class="slots">'+M.RARITY.map((name,tier)=>'<div class="slot"><span class="rarity r'+tier+'">'+esc(name)+'</span><span class="muted">'+randomPools[tier].length+' eligible</span>'+button('wager-random','Wager random','data-tier="'+tier+'" '+(randomPools[tier].length?'':'disabled'))+'</div>').join('')+'</div></div>';
  app.innerHTML='<h1>Wager battles</h1><p class="danger">A loss permanently removes the selected spare bobblehead. Your active lineup is protected. A win grants a position-compatible bobblehead, with a 15–30% chance of one higher rarity (except Mythical). Gym and League automation continue. Draws transfer nothing.</p>'+(state.badges.length>=4?autoPanel+randomPanel:'')+'<label class="reserve-filter"><input type="checkbox" id="wager-duplicates-only" '+(wagerDuplicatesOnly?'checked':'')+'> Display only duplicates</label>'+(state.badges.length<4?'<div class="panel">Unlock after four gym badges.</div>':!pool.length?'<div class="panel">'+(wagerDuplicatesOnly?'No eligible duplicate bobbleheads. Uncheck the filter to see other eligible stakes.':'Collect more comparable replacements before wagering.')+'</div>':'<div class="panel"><h2>Selected stake</h2>'+(selected?wagerRarity(selected)+'<p>'+esc(form(selected).name)+' '+form(selected).year+' · Lv '+M.levelOf(selected)+'</p>'+wagerProfile(selected)+' ':'<p class="muted">Tap a bobblehead below to choose your stake, or View profile to inspect it without selecting it.</p>')+button('wager','Confirm wager',selected?'':'disabled','primary')+'</div><p class="muted">'+pool.length+' eligible bobbleheads · highest rarity first, then highest cost</p>'+pager+'<div class="wager-list">'+rows+'</div>'+pager);
 }
@@ -226,47 +226,13 @@ function autoWagerStatus(){
  const a=autoWager;if(!a)return '';
  return '<p><strong>Auto wagers · '+esc(M.RARITY[a.tier])+'</strong> · '+(a.active?'Active':esc(a.reason||'Stopped'))+'</p><p class="muted">'+money(a.battles)+' battles · '+a.wins+'W / '+a.losses+'L / '+a.draws+'D · '+a.shinies+' Shinies</p>'+(a.active?'<p class="muted" data-auto-wager-countdown>'+autoWagerCountdown()+'</p><div class="bar"><span data-auto-wager-progress style="width:'+autoWagerProgress()+'%"></span></div>'+button('wager-auto-stop','Stop auto wagers','','primary'):'');
 }
-function stopAutoWager(reason='Stopped'){
- if(autoWager?.active){autoWager.active=false;autoWager.reason=reason}
- if(autoWagerTimer!==null){clearTimeout(autoWagerTimer);autoWagerTimer=null}
-}
+function stopAutoWager(reason='Stopped'){if(state?.autoWager?.active)save(M.stopAutoWager(state,reason))}
 function autoWagerCountdown(){
- if(document.hidden)return 'Paused while app is hidden';
  const remaining=Math.max(0,autoWager.due-Date.now());
  return remaining?(remaining/1000).toFixed(1)+'s to next wager':'Waiting to settle next wager…';
 }
 function autoWagerProgress(){return Math.max(0,Math.min(100,100*(1-(autoWager.due-Date.now())/M.AUTO_WAGER_MS)))}
-function scheduleAutoWager(delay=null){
- if(!autoWager?.active||autoWagerTimer!==null||document.hidden)return;
- const wait=delay===null?Math.max(0,autoWager.due-Date.now()):delay;
- autoWagerTimer=setTimeout(()=>{autoWagerTimer=null;runAutoWager()},wait);
-}
-document.addEventListener('visibilitychange',()=>{
- if(!autoWager?.active)return;
- if(autoWagerTimer!==null){clearTimeout(autoWagerTimer);autoWagerTimer=null}
- // A return to the foreground starts a fresh cycle; never catch up missed wagers.
- autoWager.due=Date.now()+M.AUTO_WAGER_MS;
- if(!document.hidden)scheduleAutoWager();
- updateIdleStatus();
-});
-function runAutoWager(){
- if(!autoWager?.active||!state)return;
- if(document.hidden)return;
- if(Date.now()<autoWager.due){scheduleAutoWager();return}
- // Other existing dialogs and clock catch-up retain their original priority.
- if(pumpBusy||catchingUp||mergeWork||state.mergeNotices?.length||document.querySelector('dialog')){scheduleAutoWager(150);return}
- try{
-  const a=autoWager,r=M.autoWagerBatch(state,C,a.tier,1);
-  if(r.state!==state)save(r.state);
-  a.battles+=r.battles;a.wins+=r.wins;a.losses+=r.losses;a.draws+=r.draws;a.shinies+=r.shinies;
-  a.due=Date.now()+M.AUTO_WAGER_MS;
-  if(r.exhausted)stopAutoWager('No eligible duplicates remain');
-  if(screen==='Wagers'&&(!a.active||Date.now()-autoWagerRefresh>=500)){autoWagerRefresh=Date.now();render()}
-  else {header();updateIdleStatus()}
-  showMergeNotice();
-  if(a.active)scheduleAutoWager();
- }catch(e){stopAutoWager('Stopped: '+(e.message||String(e)));if(screen==='Wagers')render();else updateIdleStatus();notify(e.message||String(e))}
-}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pump()});
 function updateIdleStatus(){
  if(!state||state.idle.mode==='off'&&!state.leagueIdle.active&&!state.estate.defending&&!state.estate.producing&&!state.estate.shinyProducing&&!catchingUp&&!autoWager?.active){idlePanel.hidden=true;return}
  idlePanel.hidden=false;
@@ -292,20 +258,22 @@ function pump(){
  pumpBusy=true;
  try{
   const before=state.idle.mode,now=Date.now(),started=performance.now();
-  let next=state,more=mergeWork,changed=false,r={completed:0,gymCompleted:0,rewardCount:0,more:false};
+  const wasWagerActive=state.autoWager?.active;
+  let next=state,more=mergeWork,changed=false,r={completed:0,gymCompleted:0,wagerCompleted:0,rewardCount:0,more:false};
   // Keep the existing 24-event merge cadence, but checkpoint several chunks together.
   for(let i=0;i<8;i++){
    const step=M.tick(next,C,now,24);
    if(step.state!==next||more){const m=M.settleAutoMerges(step.state,C);next=m.state;more=m.more;changed=true}
-   r.completed+=step.completed;r.gymCompleted+=step.gymCompleted;r.rewardCount+=step.rewardCount;r.more=step.more;
+   r.completed+=step.completed;r.gymCompleted+=step.gymCompleted;r.wagerCompleted+=step.wagerCompleted;r.rewardCount+=step.rewardCount;r.more=step.more;
    if(!r.more&&!more||performance.now()-started>=100)break;
   }
   if(changed)checkpoint(next,more);
   catchingUp=r.more||more;
   catchupCount=catchingUp?catchupCount+r.completed:0;
   if(r.gymCompleted&&screen==='Battle'&&battleKind==='gym'&&before==='single'&&state.idle.mode==='off')render();
-  else if((r.completed||r.rewardCount)&&!r.more&&['Gyms','League','Merge','Packs','My Gym'].includes(screen)&&!document.querySelector('dialog'))render();
+  else if((r.completed||r.rewardCount)&&!r.more&&['Gyms','League','Merge','Packs','My Gym','Wagers','Collection','Lineup'].includes(screen)&&!document.querySelector('dialog'))render();
   else if(changed)header();
+  if(wasWagerActive&&!state.autoWager?.active&&!catchingUp)notify(state.autoWager?.reason||'Auto wagers stopped');
   if(r.rewardCount)notify('Claimed '+r.rewardCount+' title reward'+(r.rewardCount===1?'':'s'))
   updateIdleStatus();
   if(!catchingUp)showMergeNotice();if(catchingUp)setTimeout(pump,0);
@@ -375,8 +343,8 @@ document.addEventListener('click',ev=>{
   if(autoWager?.active)throw Error('Stop the current auto wager first');
   const tier=Number(b.dataset.tier);
   if(!M.randomWagerPlan(state,C,tier))throw Error('No eligible duplicate of this rarity remains');
-  if(confirm('Auto wager '+M.RARITY[tier]+' ordinary duplicates until stopped or exhausted? Defeats permanently lose the stake.')){
-   autoWager={active:true,tier,battles:0,wins:0,losses:0,draws:0,shinies:0,due:Date.now()+M.AUTO_WAGER_MS};autoWagerRefresh=Date.now();render();scheduleAutoWager();
+  if(confirm('Auto wager '+M.RARITY[tier]+' ordinary duplicates every 10 seconds, including while offline (up to 24 hours), until stopped or exhausted? Defeats permanently lose the stake.')){
+   save(M.beginAutoWager(state,C,tier,Date.now()));render();
   }
  }
  else if(a==='wager-repeat'){
@@ -397,6 +365,6 @@ document.addEventListener('click',ev=>{
  else if(a==='wager'){const id=wagerSelected,b=M.wagerCandidates(state,C).find(x=>x.id===id&&(!wagerDuplicatesOnly||duplicatePeople(state.collection,form).has(form(x).person)));if(!b)throw Error('Select an eligible stake first');if(confirm('Permanently risk '+form(b).name+' '+form(b).year+' ('+M.RARITY[form(b).rarity]+')?')){save(M.wager(state,C,id));wagerSelected=null;battleKind='wager';screen='Battle';render()}}
  }catch(e){notify(e.message||String(e))}finally{showMergeNotice()}
 });
-globalThis.FootMonImport=function(raw){try{const restored=M.repairShinyDeadline(M.migrate(JSON.parse(raw)),Date.now()),next=M.stopLeagueIdle(M.stopIdle(restored));next.estate.defending=false;next.estate.defenseDue=0;M.validate(next,C,false,true);save(next);stopAutoWager();autoWager=null;screen='Home';render();showMergeNotice();notify('Save restored. Battles paused; factory clocks preserved.')}catch(e){notify('Import rejected: '+e.message)}};
+globalThis.FootMonImport=function(raw){try{const restored=M.repairShinyDeadline(M.migrate(JSON.parse(raw)),Date.now()),next=M.stopAutoWager(M.stopLeagueIdle(M.stopIdle(restored)),'Paused on import');next.estate.defending=false;next.estate.defenseDue=0;M.validate(next,C,false,true);save(next);screen='Home';render();showMergeNotice();notify('Save restored. Battles paused; factory clocks preserved.')}catch(e){notify('Import rejected: '+e.message)}};
 try{const raw=storage.load();if(raw){if(raw==='!READ_ERROR')throw Error('Save unreadable; not overwritten');state=M.repairShinyDeadline(M.migrate(JSON.parse(raw)),Date.now());M.validate(state,C,false,true);save(state)}render();showMergeNotice();pump();setInterval(pump,500)}catch(err){app.innerHTML='<h1>Save could not be loaded</h1><p>'+esc(err.message)+'</p><p>Your existing save has not been overwritten.</p>'+button('import-save','Restore a backup')+themePanel();state=null;header()}
 })();
