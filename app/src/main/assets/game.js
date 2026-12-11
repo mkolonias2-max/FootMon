@@ -39,7 +39,7 @@ const WAGER_UPGRADE=[.30,.27,.24,.20,.15,0];
 const OFFLINE_MS=86400000;
 const MAX_LEVEL=1000;
 const SHINY_FACTORY_COST=1000000, SHINY_FACTORY_MS=86400000;
-const SHINY_FACTORY_WEIGHTS=[650000,230000,80000,30000,8000,2000];
+const SHINY_FACTORY_WEIGHTS=[300000,200000,150000,130000,120000,100000];
 const MAX_GYM_LEVEL=100;
 const GYM_UPGRADE_COST=[0,10000,25000,50000,100000,250000,500000,1000000,2000000,5000000,...Array.from({length:MAX_GYM_LEVEL-10},(_,i)=>5500000+i*500000)];
 const FACTORY_UPGRADE_COST=[25000,100000,350000,1000000,3000000,10000000];
@@ -563,8 +563,9 @@ function play(s,home,away,orders=[BAT,BAT],maxInnings=18,homeBench={}){
    if(random(s)>=clamp(.34+(build-press)*.003+(forward-block)*.0025,.08,.75))continue;
    const slot=weightedPick(s,attack,k=>Math.max(8,own[k].stats[3])*(k==='ST'?2.4:k==='LW'||k==='RW'?1.5:1));
    const p=own[slot],keeper=opp.GK,save=keeper.pitch.reduce((a,b)=>a+b,0)/4,finish=.66*v(p,slot,3,side)+.34*p.contact;
+   const aerial=p.trait==='Tall, Wiry, And Yet Silky Smooth'&&random(s)<.25, effectiveFinish=finish+(aerial?8:0);
    shots[side]++;
-   if(random(s)<clamp(.22+(finish-save)*.004+(forward-block)*.0015,.035,.68)){score[side]++;emit(minute,'GOAL! '+p.name+(p.feat&&p.name==='Peter Crouch'?' does the Robot!':''));}
+   if(random(s)<clamp( .22+(effectiveFinish-save)*.004+(forward-block)*.0015,.035,.68)){score[side]++;emit(minute,'GOAL! '+p.name+(aerial?' (header)':'')+(p.feat&&p.name==='Peter Crouch'?' does the Robot!':''));}
    else emit(minute,random(s)<.56?keeper.name+' saves from '+p.name:p.name+' shoots wide');
   }
  }

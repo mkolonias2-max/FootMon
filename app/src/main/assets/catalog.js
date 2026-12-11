@@ -19,9 +19,9 @@ for(let rarity=0;rarity<data.length;rarity++)for(const row of data[rarity].split
   if(name==='Peter Crouch')quality=72;
   const ratings=roles[role].map((d,i)=>clamp(quality+d+(hash(person+year+i)%13)-6));
   if(rarity===0)for(let i=0;i<ratings.length;i++)ratings[i]=Math.min(49,ratings[i]);
-  if(name==='Peter Crouch'){ratings[3]=90;ratings[5]=40;}
+  if(name==='Peter Crouch'){ratings[3]=90;ratings[5]=40;ratings[6]=Math.max(82,ratings[6]);}
   const pitch=role==='GK'?Array.from({length:4},(_,i)=>clamp(quality+4+(hash(person+year+'g'+i)%11)-5)):Array(4).fill(15);
-  catalog.push({id:person+'-'+year,person,name,year,pos,role,rarity,stats:ratings.slice(0,6),contact:ratings[6],pitch,feat:name==='Peter Crouch'?'The Robot · Aerial specialist':null});
+  catalog.push({id:person+'-'+year,person,name,year,pos,role,rarity,stats:ratings.slice(0,6),contact:ratings[6],pitch,trait:name==='Peter Crouch'?'Tall, Wiry, And Yet Silky Smooth':null,feat:name==='Peter Crouch'?'The Robot · Aerial specialist':null});
  }
 }
 root.FOOTMON_CATALOG=catalog;
