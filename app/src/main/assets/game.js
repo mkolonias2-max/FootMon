@@ -32,7 +32,7 @@ const GYMS=[
  {name:'Celestial Gym',theme:'myth',cap:1490,reward:5,firstBP:7500}
 ];
 const RUN_SECONDS=[25,27,29,31,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,64];
-const ORIGINAL_GYMS=8,BASE_MAX_ALLOWANCE=1500,MAX_ALLOWANCE=1800,ALLOWANCE_TITLES=100;
+const ORIGINAL_GYMS=8,BASE_MAX_ALLOWANCE=1800,MAX_ALLOWANCE=1800,ALLOWANCE_TITLES=0;
 const LEAGUE_AUTO_WINS=20, LEAGUE_BATTLE_MS=10000;
 const TITLE_INTERVALS=[1,3,7,14,28,84],LEGACY_TITLE_INTERVALS=[1,10,25,50,100,300];
 const WAGER_UPGRADE=[.30,.27,.24,.20,.15,0];
@@ -85,7 +85,7 @@ function assert(x,msg){if(!x)throw Error(msg)}
 function random(s){s.rng=(s.rng+0x6D2B79F5)>>>0;let t=s.rng;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296}
 const pick=(s,a)=>a[Math.min(a.length-1,Math.floor(random(s)*a.length))];
 const indexes=new WeakMap();function index(catalog){if(!indexes.has(catalog))indexes.set(catalog,new Map(catalog.map(f=>[f.id,f])));return indexes.get(catalog)}
-function maxAllowance(s){return (s.league?.titles??0)>=ALLOWANCE_TITLES?MAX_ALLOWANCE:BASE_MAX_ALLOWANCE}
+function maxAllowance(s){return MAX_ALLOWANCE}
 function allowance(s){return Math.min(maxAllowance(s),550+Math.floor(s.wins/2)*10+20*s.badges.length)}
 const qualities=new WeakMap();
 function strength(f){if(qualities.has(f))return qualities.get(f);const q=positionAbility(f);qualities.set(f,q);return q;}

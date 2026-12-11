@@ -1,4 +1,4 @@
-# FootMon v0.1.1
+# FootMon v0.1.2
 
 A standalone offline Android football bobblehead collector adapted from BaseMon. Open app/src/main/assets/index.html in a browser for the web version (browser storage); Android has separate atomic saves and export/import.
 
@@ -13,3 +13,6 @@ Build/test via GitHub Actions, or use Node 22 and Gradle 8.10.2 with Java 17 and
 
 ## v0.1.1
 Peter Crouch's unique trait, **Tall, Wiry, And Yet Silky Smooth**, gives both season forms at least 82 ball control and a 25% aerial-shot chance with +8 effective finishing; the Robot celebration remains. Shiny Factory rarity odds are rebalanced above; ordinary shiny odds and existing save schema remain unchanged. New factory outputs use the revised odds without resetting timers.
+
+## v0.1.2
+Maximum roster allowance is 1800 from the start of career progression, with no 100-title gate or intermediate 1500 ceiling. Actual starting allowance remains 550 and increases with wins and badges as before. Existing saves benefit automatically.
