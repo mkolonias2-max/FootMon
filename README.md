@@ -1,4 +1,4 @@
-# FootMon v0.1.5
+# FootMon v0.1.6
 
 A standalone offline Android football bobblehead collector adapted from BaseMon. Open app/src/main/assets/index.html in a browser for the web version (browser storage); Android has separate atomic saves and export/import.
 
@@ -25,3 +25,6 @@ Every completed League championship awards one additional guaranteed random Shin
 
 ## v0.1.5
 The final three League opponents (Pantheon, Celestial and Ultimate FootMon Champion) have zero auto-challenge delay, including retries, offline settlement and starting automation at those stages. The first 11 retain ten seconds per match; a perfect automatic championship takes 110 seconds. Manual matches against the final three display the result immediately, with full commentary available. Previously scheduled final-round countdowns migrate once. Existing bounded catch-up batches remain in effect; all title rewards are unchanged.
+
+## v0.1.6
+Removed the match History tab and the rolling match-history array. Existing saves discard obsolete match history on migration without changing collection, BP, career statistics, current timers or reward ledgers. Latest results for gym, League, wager and defense remain available for gameplay and replay; inventory bookkeeping remains separate. No additional match-history records are generated during foreground or offline simulation.

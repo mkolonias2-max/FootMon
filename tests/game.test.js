@@ -59,3 +59,10 @@ test('instant final victory starts next championship with a ten-second delay',()
  const now=1000000,auto=M.beginLeagueIdle({...s,rng:seed},C,now),settled=M.tick(auto,C,now);
  assert.equal(settled.leagueCompleted,1);assert.equal(settled.state.league.stage,0);assert.equal(settled.state.leagueIdle.due,now+10000);assert.equal(settled.state.leagueIdle.elapsed,0);assert.equal(settled.state.league.titles,1);assert.equal(settled.state.league.shinyRewardedTitles,1);assert.equal(settled.more,false);
 });
+
+test('match history is removed from new and migrated saves without losing progression or latest results',()=>{
+ let s=M.create(42,C);assert.equal(Object.hasOwn(s,'history'),false);s=M.battle(s,C,0);assert.equal(Object.hasOwn(s,'history'),false);assert.ok(s.lastGym.logs.length);const latest=JSON.parse(JSON.stringify(s.lastGym)),old={...s,history:Array.from({length:100},()=>({gym:0,home:1,away:0,won:true,reward:200}))};
+ M.validate(old,C);const migrated=M.migrate(old);assert.equal(Object.hasOwn(migrated,'history'),false);assert.deepEqual(migrated.lastGym,latest);assert.equal(migrated.wins,s.wins);assert.equal(migrated.losses,s.losses);assert.equal(migrated.bp,s.bp);assert.deepEqual(migrated.collection,s.collection);M.validate(migrated,C);
+ let {s:wager,tier}=wagerSave();const now=1000000;wager=M.beginAutoWager(wager,C,tier,now);const result=M.tick(wager,C,now+M.AUTO_WAGER_MS,1).state;assert.equal(Object.hasOwn(result,'history'),false);assert.ok(result.lastWager);assert.equal(result.autoWager.battles,1);
+ let defense=M.create(3,C);defense.badges=Array.from({length:8},(_,i)=>i);defense.league.titles=1;defense.league.rewardedTitles=1;defense.league.shinyRewardedTitles=1;defense.estate.level=1;defense.estate.defending=true;defense.estate.defenseDue=now;defense=M.tick(defense,C,now,1).state;assert.equal(Object.hasOwn(defense,'history'),false);assert.ok(defense.lastDefense);assert.equal(defense.estate.defenses,1);
+});
