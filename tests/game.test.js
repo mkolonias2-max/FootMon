@@ -33,6 +33,29 @@ test('new League championships grant a bonus Shiny in manual and automatic modes
  assert.ok(winner,'test team should win at least one match');
  function check(x){assert.equal(x.league.titles,4);assert.equal(x.league.shinyRewardedTitles,4);assert.equal(x.league.rewardedTitles,4);const prizes=x.lastLeague.prizes.filter(p=>p.guaranteedShiny);assert.equal(prizes.length,1);assert.equal(prizes[0].title,4);assert.equal(x.collection.find(b=>b.id===prizes[0].id).shiny,true);assert.ok(x.lastLeague.prizes.some(p=>!p.guaranteedShiny));}
  check(winner);
- const now=1000000,auto=M.beginLeagueIdle({...s,rng:seed},C,now),settled=M.tick(auto,C,now+M.LEAGUE_BATTLE_MS);
+ const now=1000000,auto=M.beginLeagueIdle({...s,rng:seed},C,now),settled=M.tick(auto,C,now);
  assert.equal(settled.leagueCompleted,1);check(settled.state);assert.equal(settled.rewardCount,settled.state.lastLeague.prizes.length);
+});
+
+test('last three League opponents have zero delay and other rounds keep ten seconds',()=>{
+ assert.deepEqual(M.LEAGUE.map((_,i)=>M.leagueDuration(i)),Array(M.LEAGUE.length-3).fill(10000).concat([0,0,0]));
+ const s=M.create(8,C);s.badges=Array.from({length:8},(_,i)=>i);s.league.wins=20;const now=1000000,firstInstant=M.LEAGUE.length-3;
+ s.league.stage=firstInstant-1;let normal=M.beginLeagueIdle(s,C,now);assert.equal(normal.leagueIdle.due,now+10000);assert.equal(M.tick(normal,C,now).leagueCompleted,0);
+ s.league.stage=firstInstant;let auto=M.beginLeagueIdle(s,C,now);assert.equal(auto.leagueIdle.due,now);
+ let settled=M.tick(auto,C,now,1);assert.equal(settled.leagueCompleted,1);assert.equal(settled.state.leagueIdle.elapsed,0);assert.equal(settled.state.leagueIdle.due,now);assert.equal(settled.more,true);
+ let restored=M.migrate(JSON.parse(JSON.stringify(settled.state)));assert.equal(restored.leagueIdle.due,now);
+ let next=M.tick(restored,C,now,1);assert.equal(next.leagueCompleted,1);assert.equal(next.state.leagueIdle.elapsed,0);M.validate(next.state,C);
+});
+test('existing final-round countdown is migrated once, and earlier countdowns are preserved',()=>{
+ const s=M.create(11,C);s.badges=Array.from({length:8},(_,i)=>i);s.league.wins=20;s.league.stage=M.LEAGUE.length-1;
+ const now=1000000;let auto=M.beginLeagueIdle(s,C,now);delete auto.leagueIdle.instantFinals;auto.leagueIdle.due=now+10000;
+ const migrated=M.migrate(auto);assert.equal(migrated.leagueIdle.due,now);assert.equal(M.migrate(migrated).leagueIdle.due,now);assert.equal(M.tick(auto,C,now,1).leagueCompleted,1);
+ auto.league.stage=0;assert.equal(M.migrate(auto).leagueIdle.due,now+10000);assert.equal(M.tick(auto,C,now).leagueCompleted,0);
+});
+test('instant final victory starts next championship with a ten-second delay',()=>{
+ const s=M.create(99,C);s.badges=Array.from({length:8},(_,i)=>i);s.wins=250;const used=new Set();
+ for(const slot of M.SLOTS){const f=C.find(x=>x.rarity===5&&x.pos.includes(slot)&&!used.has(x.person));used.add(f.person);const b={id:String(s.nextId++),form:f.id,shiny:true,xp:M.MAX_XP};s.collection.push(b);s.lineup[slot]=b.id}
+ s.league.stage=M.LEAGUE.length-1;s.league.wins=20;let seed=0;for(;seed<100;seed++){if(M.leagueBattle({...s,rng:seed},C).lastLeague.title)break}assert.ok(seed<100);
+ const now=1000000,auto=M.beginLeagueIdle({...s,rng:seed},C,now),settled=M.tick(auto,C,now);
+ assert.equal(settled.leagueCompleted,1);assert.equal(settled.state.league.stage,0);assert.equal(settled.state.leagueIdle.due,now+10000);assert.equal(settled.state.leagueIdle.elapsed,0);assert.equal(settled.state.league.titles,1);assert.equal(settled.state.league.shinyRewardedTitles,1);assert.equal(settled.more,false);
 });

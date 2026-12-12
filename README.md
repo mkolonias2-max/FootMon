@@ -1,4 +1,4 @@
-# FootMon v0.1.4
+# FootMon v0.1.5
 
 A standalone offline Android football bobblehead collector adapted from BaseMon. Open app/src/main/assets/index.html in a browser for the web version (browser storage); Android has separate atomic saves and export/import.
 
@@ -22,3 +22,6 @@ Natural shiny odds are 1 in 300. Auto wagers now persist their rarity, next 10-s
 
 ## v0.1.4
 Every completed League championship awards one additional guaranteed random Shiny, using the Shiny Factory rarity odds (30/20/15/13/12/10%). Previous title rewards and milestones remain. A separate persisted shinyRewardedTitles ledger automatically catches up all historical titles in batches of 100, without a 24-hour limit or a claim button, and prevents duplicate awards on reload even if rewards were sold or fused. Manual and automatic League titles both grant the bonus. No extra blocking reward popup is created for retroactive or auto-League grants; title rewards appear in the collection and manual match results.
+
+## v0.1.5
+The final three League opponents (Pantheon, Celestial and Ultimate FootMon Champion) have zero auto-challenge delay, including retries, offline settlement and starting automation at those stages. The first 11 retain ten seconds per match; a perfect automatic championship takes 110 seconds. Manual matches against the final three display the result immediately, with full commentary available. Previously scheduled final-round countdowns migrate once. Existing bounded catch-up batches remain in effect; all title rewards are unchanged.
