@@ -63,21 +63,274 @@ function factoryDuration(e){return FACTORY_MS[e.factoryTier]}
 function leagueUnlocked(s){return Array.from({length:ORIGINAL_GYMS},(_,i)=>i).every(i=>s.badges.includes(i))}
 function estateUnlocked(s){return (s.league?.titles??0)>0&&Array.from({length:ORIGINAL_GYMS},(_,i)=>i).every(i=>s.badges.includes(i))}
 
+// Historical club-season XIs adapted to FootMon's fixed formation.
 const LEAGUE=[
- {name:'The Defensive Champion',theme:'defense',cap:1540},
- {name:'The Golden Boot Champion',theme:'power',cap:1560},
- {name:'The Goalkeeping Champion',theme:'pitch',cap:1580},
- {name:'The FootMon Grand Champion',theme:'myth',cap:1600},
- {name:'The Dribbling King',theme:'contact',cap:1620},
- {name:'The Counterattack Master',theme:'speed',cap:1640},
- {name:'The Shot Stopper Emperor',theme:'pitch',cap:1660},
- {name:'The Clean Sheet Champion',theme:'defense',cap:1680},
- {name:'The Treble Champion',theme:'power',cap:1700},
- {name:'The Heritage Immortal',theme:'history',cap:1720},
- {name:'The Dynasty Champion',theme:'legend',cap:1740},
- {name:'The Pantheon Champion',theme:'myth',cap:1760},
- {name:'The Celestial Champion',theme:'myth',cap:1780},
- {name:'The Ultimate FootMon Champion',theme:'myth',cap:1800}
+ {
+  "name": "AS Monaco 2003–04",
+  "year": 2004,
+  "theme": "counterattack",
+  "cap": 1540,
+  "lineup": [
+   "Flavio Roma",
+   "Hugo Ibarra",
+   "Sébastien Squillaci",
+   "Gaël Givet",
+   "Patrice Evra",
+   "Akis Zikos",
+   "Lucas Bernardi",
+   "Édouard Cissé",
+   "Ludovic Giuly",
+   "Jérôme Rothen",
+   "Fernando Morientes"
+  ]
+ },
+ {
+  "name": "FC Porto 2003–04",
+  "year": 2004,
+  "theme": "defense",
+  "cap": 1560,
+  "lineup": [
+   "Vítor Baía",
+   "Paulo Ferreira",
+   "Jorge Costa",
+   "Ricardo Carvalho",
+   "Nuno Valente",
+   "Costinha",
+   "Maniche",
+   "Deco",
+   "Carlos Alberto",
+   "Derlei",
+   "Benni McCarthy"
+  ]
+ },
+ {
+  "name": "Celtic Lisbon Lions 1966–67",
+  "year": 1967,
+  "theme": "attack",
+  "cap": 1580,
+  "lineup": [
+   "Ronnie Simpson",
+   "Jim Craig",
+   "Billy McNeill",
+   "John Clark",
+   "Tommy Gemmell",
+   "Bertie Auld",
+   "Bobby Murdoch",
+   "Willie Wallace",
+   "Jimmy Johnstone",
+   "Bobby Lennox",
+   "Stevie Chalmers"
+  ]
+ },
+ {
+  "name": "Borussia Dortmund 1996–97",
+  "year": 1997,
+  "theme": "defense",
+  "cap": 1600,
+  "lineup": [
+   "Stefan Klos",
+   "Stefan Reuter",
+   "Jürgen Kohler",
+   "Matthias Sammer",
+   "Jörg Heinrich",
+   "Paul Lambert",
+   "Paulo Sousa",
+   "Andreas Möller",
+   "Lars Ricken",
+   "Stéphane Chapuisat",
+   "Karl-Heinz Riedle"
+  ]
+ },
+ {
+  "name": "Liverpool Istanbul 2004–05",
+  "year": 2005,
+  "theme": "history",
+  "cap": 1620,
+  "lineup": [
+   "Jerzy Dudek",
+   "Steve Finnan",
+   "Jamie Carragher",
+   "Sami Hyypiä",
+   "John Arne Riise",
+   "Dietmar Hamann",
+   "Xabi Alonso",
+   "Steven Gerrard",
+   "Luis García",
+   "Harry Kewell",
+   "Milan Baroš"
+  ]
+ },
+ {
+  "name": "Juventus 1995–96",
+  "year": 1996,
+  "theme": "defense",
+  "cap": 1640,
+  "lineup": [
+   "Angelo Peruzzi",
+   "Moreno Torricelli",
+   "Ciro Ferrara",
+   "Pietro Vierchowod",
+   "Gianluca Pessotto",
+   "Didier Deschamps",
+   "Paulo Sousa",
+   "Antonio Conte",
+   "Fabrizio Ravanelli",
+   "Alessandro Del Piero",
+   "Gianluca Vialli"
+  ]
+ },
+ {
+  "name": "Arsenal Invincibles 2003–04",
+  "year": 2004,
+  "theme": "speed",
+  "cap": 1660,
+  "lineup": [
+   "Jens Lehmann",
+   "Lauren",
+   "Kolo Touré",
+   "Sol Campbell",
+   "Ashley Cole",
+   "Gilberto Silva",
+   "Patrick Vieira",
+   "Dennis Bergkamp",
+   "Freddie Ljungberg",
+   "Robert Pirès",
+   "Thierry Henry"
+  ]
+ },
+ {
+  "name": "Inter Milan Treble 2009–10",
+  "year": 2010,
+  "theme": "defense",
+  "cap": 1680,
+  "lineup": [
+   "Júlio César",
+   "Maicon",
+   "Lúcio",
+   "Walter Samuel",
+   "Cristian Chivu",
+   "Esteban Cambiasso",
+   "Javier Zanetti",
+   "Wesley Sneijder",
+   "Samuel Eto'o",
+   "Goran Pandev",
+   "Diego Milito"
+  ]
+ },
+ {
+  "name": "Real Madrid Galácticos 2003–04",
+  "year": 2004,
+  "theme": "attack",
+  "cap": 1700,
+  "lineup": [
+   "Iker Casillas",
+   "Míchel Salgado",
+   "Iván Helguera",
+   "Francisco Pavón",
+   "Roberto Carlos",
+   "Guti",
+   "David Beckham",
+   "Zinedine Zidane",
+   "Luís Figo",
+   "Raúl",
+   "Ronaldo Nazário"
+  ]
+ },
+ {
+  "name": "Manchester United Treble 1998–99",
+  "year": 1999,
+  "theme": "history",
+  "cap": 1720,
+  "lineup": [
+   "Peter Schmeichel",
+   "Gary Neville",
+   "Jaap Stam",
+   "Ronny Johnsen",
+   "Denis Irwin",
+   "Roy Keane",
+   "Paul Scholes",
+   "Dwight Yorke",
+   "David Beckham",
+   "Ryan Giggs",
+   "Andy Cole"
+  ]
+ },
+ {
+  "name": "AC Milan 1988–89",
+  "year": 1989,
+  "theme": "defense",
+  "cap": 1740,
+  "lineup": [
+   "Giovanni Galli",
+   "Mauro Tassotti",
+   "Alessandro Costacurta",
+   "Franco Baresi",
+   "Paolo Maldini",
+   "Frank Rijkaard",
+   "Carlo Ancelotti",
+   "Ruud Gullit",
+   "Roberto Donadoni",
+   "Alberigo Evani",
+   "Marco van Basten"
+  ]
+ },
+ {
+  "name": "Ajax Total Football 1971–72",
+  "year": 1972,
+  "theme": "history",
+  "cap": 1760,
+  "lineup": [
+   "Heinz Stuy",
+   "Wim Suurbier",
+   "Barry Hulshoff",
+   "Horst Blankenburg",
+   "Ruud Krol",
+   "Arie Haan",
+   "Johan Neeskens",
+   "Gerrie Mühren",
+   "Sjaak Swart",
+   "Piet Keizer",
+   "Johan Cruyff"
+  ]
+ },
+ {
+  "name": "Bayern Munich Treble 2012–13",
+  "year": 2013,
+  "theme": "power",
+  "cap": 1780,
+  "lineup": [
+   "Manuel Neuer",
+   "Philipp Lahm",
+   "Jérôme Boateng",
+   "Dante",
+   "David Alaba",
+   "Javi Martínez",
+   "Bastian Schweinsteiger",
+   "Thomas Müller",
+   "Arjen Robben",
+   "Franck Ribéry",
+   "Mario Mandžukić"
+  ]
+ },
+ {
+  "name": "Barcelona Sextuple 2008–09",
+  "year": 2009,
+  "theme": "contact",
+  "cap": 1800,
+  "lineup": [
+   "Víctor Valdés",
+   "Dani Alves",
+   "Gerard Piqué",
+   "Carles Puyol",
+   "Éric Abidal",
+   "Sergio Busquets",
+   "Xavi",
+   "Andrés Iniesta",
+   "Lionel Messi",
+   "Thierry Henry",
+   "Samuel Eto'o"
+  ]
+ }
 ];
 function leagueDuration(stage){return stage>=LEAGUE.length-3?0:LEAGUE_BATTLE_MS}
 function leagueReward(stage,result){return result.won?750+100*stage:result.draw?75+10*stage:150+20*stage}
@@ -515,12 +768,21 @@ const opponentCache=new WeakMap();
 function opponent(s,catalog,gym,stage=CHALLENGERS){
  if(!opponentCache.has(catalog))opponentCache.set(catalog,new Map());const cache=opponentCache.get(catalog),key=gym+':'+stage;if(cache.has(key))return cache.get(key);
  const spec=gym>=GYMS.length?LEAGUE[gym-GYMS.length]:GYMS[gym],chosen=new Set(),out={};let spent=0;const cap=gym>=GYMS.length?spec.cap:stageCap(gym,stage);
+ if(gym>=GYMS.length){
+  for(let i=0;i<SLOTS.length;i++){
+   const slot=SLOTS[i],name=spec.lineup[i],f=catalog.find(x=>x.name===name&&x.year===spec.year);assert(f,'Missing historical League player: '+name+' '+spec.year);
+   // Adapt historical formations for this opponent only; collectible eligibility is unchanged.
+   out[slot]={...f,pos:f.pos.includes(slot)?f.pos:[...f.pos,slot],cost:baseCost(f),shiny:false};spent+=baseCost(f);
+  }
+  assert(spent<=cap,'Historical League XI exceeds roster allowance: '+spec.name);
+ }else{
  const draw={rng:(0x42b1f37d+Math.imul(gym+1,0x9e3779b9)+Math.imul(stage+1,0x85ebca6b))>>>0};
  for(let i=0;i<SLOTS.length;i++){
   const slot=SLOTS[i],pool=affordablePool(catalog,SLOTS.slice(i),chosen,cap-spent,0,f=>true);
   let f=pick(draw,pool),best=-Infinity;const share=(cap-spent)/(SLOTS.length-i);
   for(let j=0;j<(gym>=GYMS.length?220:gym>=ORIGINAL_GYMS?100:40);j++){const x=pick(draw,pool),v=strength(x)*(gym>=GYMS.length?1.2:gym>=ORIGINAL_GYMS?0.85:.55)+themeScore(x,spec.theme)*.25+random(draw)*12-Math.max(0,baseCost(x)-share)*.5;if(v>best){best=v;f=x}}
   chosen.add(f.person);spent+=baseCost(f);out[slot]={...f,cost:baseCost(f),shiny:false};
+ }
  }
  // Later opponents use trained and upgraded variants, paying the same roster costs as players.
  if(gym>=ORIGINAL_GYMS){
